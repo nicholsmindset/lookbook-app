@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/playwright:v1.48.0-focal
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy test files and configuration
+COPY tests/ tests/
+COPY playwright.config.ts .
+COPY tsconfig.json .
+
+# Install Playwright browsers
+RUN npx playwright install
+
+# Create directories for test outputs
+RUN mkdir -p test-results playwright-report
+
+# Run tests
+CMD ["npx", "playwright", "test"]
